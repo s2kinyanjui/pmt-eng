@@ -315,6 +315,14 @@ function Project() {
       </div>
     )
 
+  if (!data?.project) {
+    return (
+      <div className="w-full justify-center h-screen flex items-center">
+        <Loader size="lg" />
+      </div>
+    )
+  }
+
   return (
     <div>
       {/* Header */}
