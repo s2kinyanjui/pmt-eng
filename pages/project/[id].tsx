@@ -464,14 +464,16 @@ function Project() {
           </Button>
         </div>
 
-        <AddMilestoneModal
-          opened={opened}
-          onClose={handleOnClose}
-          project={Number(id)}
-          refreshMilestones={() =>
-            reexecuteQuery({ requestPolicy: "network-only" })
-          }
-        />
+        {Number(id) && (
+          <AddMilestoneModal
+            opened={opened}
+            onClose={handleOnClose}
+            project={Number(id)}
+            refreshMilestones={() =>
+              reexecuteQuery({ requestPolicy: "network-only" })
+            }
+          />
+        )}
 
         {/* Status changing / Actions */}
         <div className="flex-col space-y-4">
