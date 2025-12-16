@@ -116,19 +116,21 @@ async function loadMap(
 
 function Project() {
   const router = useRouter()
-  const { id } = router.query
+  const isReady = router.isReady
+  const id = router.query.id as string | undefined
+
+  const projectId = id ? Number(id) : null
 
   const mapRef = useRef<HTMLDivElement>(null)
   const baseMapSwitcher = useRef<(name: string) => void>(null)
 
+  const [txId, setTxId] = useState<number | null>(null)
+  const [poleId, setPoleId] = useState<number | null>(null)
+  const [lineId, setLineId] = useState<number | null>(null)
+
   const [editTXModalOpen, setEditTxModalOpen] = useState(false)
-  const [txId, setTxId] = useState<number | null>()
-
   const [editPoleModalOpen, setEditPoleModalOpen] = useState(false)
-  const [poleId, setPoleId] = useState<number | null>()
-
   const [editLineModalOpen, setEditLineModalOpen] = useState(false)
-  const [lineId, setLineId] = useState<number | null>()
 
   const [{ data: nfData, fetching: nfFetching, error: nfError }] = useQuery({
     query: projectNewestFeatureQuery,
@@ -137,37 +139,37 @@ function Project() {
   })
 
   useEffect(() => {
+    if (!isReady || !mapRef.current || !nfData) return
+
     let cleanupFn: () => void
 
-    if (mapRef.current) {
-      const raw = nfData?.project?.newest_point
-      const [lonStr, latStr] = raw ? raw.replace(/"/g, "").split(",") : []
+    const raw = nfData?.project?.newest_point
+    const [lonStr, latStr] = raw ? raw.replace(/"/g, "").split(",") : []
 
-      const center = raw
-        ? ([Number(lonStr), Number(latStr)] as [number, number])
-        : undefined
+    const center = raw
+      ? ([Number(lonStr), Number(latStr)] as [number, number])
+      : undefined
 
-      loadMap(
-        mapRef.current,
-        {
-          setEditTxModalOpen,
-          setTxId,
-          setPoleId,
-          setEditPoleModalOpen,
-          setLineId,
-          setEditLineModalOpen,
-        },
-        center
-      )
-        .then(({ cleanup, switchBasemap }) => {
-          baseMapSwitcher.current = switchBasemap
+    loadMap(
+      mapRef.current,
+      {
+        setEditTxModalOpen,
+        setTxId,
+        setPoleId,
+        setEditPoleModalOpen,
+        setLineId,
+        setEditLineModalOpen,
+      },
+      center
+    )
+      .then(({ cleanup, switchBasemap }) => {
+        baseMapSwitcher.current = switchBasemap
 
-          cleanupFn = cleanup
-        })
-        .catch((err) => {
-          console.error("Error initializing map:", err)
-        })
-    }
+        cleanupFn = cleanup
+      })
+      .catch((err) => {
+        console.error("Error initializing map:", err)
+      })
 
     return () => cleanupFn?.()
   }, [])
@@ -183,15 +185,15 @@ function Project() {
 
   const [{ data, fetching, error }] = useQuery({
     query: projectQuery,
-    variables: { projectId: Number(id) },
-    pause: !id,
+    variables: { projectId },
+    pause: !isReady || !projectId,
   })
 
   const [{ data: mData, fetching: mFetching, error: mError }, reexecuteQuery] =
     useQuery({
       query: milestonesQuery,
-      variables: { projectId: Number(id) },
-      pause: !id,
+      variables: { projectId },
+      pause: !isReady || !projectId,
     })
 
   const handleOnClose = () => {
@@ -541,32 +543,38 @@ function Project() {
         </div>
       </div>
 
-      <EditTxModal
-        modalOpened={editTXModalOpen}
-        onCloseEditTx={() => {
-          setEditTxModalOpen(false)
-          setTxId(null)
-        }}
-        txId={txId as number}
-      />
+      {txId !== null && (
+        <EditTxModal
+          modalOpened={editTXModalOpen}
+          onCloseEditTx={() => {
+            setEditTxModalOpen(false)
+            setTxId(null)
+          }}
+          txId={txId}
+        />
+      )}
 
-      <EditPoleModal
-        modalOpened={editPoleModalOpen}
-        onCloseEditPole={() => {
-          setEditPoleModalOpen(false)
-          setPoleId(null)
-        }}
-        poleId={poleId as number}
-      />
+      {poleId !== null && (
+        <EditPoleModal
+          modalOpened={editPoleModalOpen}
+          onCloseEditPole={() => {
+            setEditPoleModalOpen(false)
+            setPoleId(null)
+          }}
+          poleId={poleId}
+        />
+      )}
 
-      <EditLineModal
-        modalOpened={editLineModalOpen}
-        onCloseEditLine={() => {
-          setEditLineModalOpen(false)
-          setLineId(null)
-        }}
-        lineId={lineId as number}
-      />
+      {lineId !== null && (
+        <EditLineModal
+          modalOpened={editLineModalOpen}
+          onCloseEditLine={() => {
+            setEditLineModalOpen(false)
+            setLineId(null)
+          }}
+          lineId={lineId}
+        />
+      )}
     </div>
   )
 }
