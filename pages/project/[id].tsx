@@ -134,8 +134,8 @@ function Project() {
 
   const [{ data: nfData, fetching: nfFetching, error: nfError }] = useQuery({
     query: projectNewestFeatureQuery,
-    variables: { projectId: Number(id) },
-    pause: !id,
+    variables: { projectId },
+    pause: !isReady || !projectId,
   })
 
   useEffect(() => {
@@ -172,7 +172,7 @@ function Project() {
       })
 
     return () => cleanupFn?.()
-  }, [])
+  }, [isReady, nfData])
 
   const { engineer } = useEngineer()
 
