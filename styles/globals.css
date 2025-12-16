@@ -1,0 +1,39 @@
+@import url("https://js.arcgis.com/4.22/esri/themes/light/main.css");
+@import "tailwindcss";
+
+@font-face {
+  font-family: "IBM_Plex_Sans";
+  src: url("/fonts/IBMPlexSans-Bold.ttf");
+  font-weight: 700;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "IBM_Plex_Sans";
+  src: url("/fonts/IBMPlexSans-Light.ttf");
+  font-weight: 300;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "IBM_Plex_Sans";
+  src: url("/fonts/IBMPlexSans-Regular.ttf");
+  font-weight: 400;
+  font-style: normal;
+}
+
+body {
+  font-family: "IBM_Plex_Sans", sans-serif;
+  font-weight: normal;
+}
+
+p,
+span,
+strong,
+label {
+  font-size: 0.8rem;
+}
+
+.esri-view .custom-cursor {
+  cursor: crosshair !important;
+}
