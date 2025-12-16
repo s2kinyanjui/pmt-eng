@@ -28,7 +28,7 @@ import Image from "next/image"
 import { useRouter } from "next/router"
 import React, { useEffect, useRef, useState } from "react"
 import { useQuery } from "urql"
-import { CldUploadWidget } from "next-cloudinary"
+import { CldUploadWidget, CloudinaryUploadWidgetInfo } from "next-cloudinary"
 import { urqlClient } from "../_app"
 import {
   createMilestoneMutation,
@@ -36,7 +36,15 @@ import {
 } from "@/graphql/mutations"
 import { notifications } from "@mantine/notifications"
 import moment from "moment"
-import { Milestone } from "@/types"
+import {
+  AddMilestoneModalProps,
+  EditLineModalProps,
+  EditPoleModalProps,
+  EditTxModalProps,
+  MaterialState,
+  Milestone,
+  ProjectStatus,
+} from "@/types"
 import Link from "next/link"
 import { useDashboardRefresh } from "@/context/DashboardRefreshContext"
 
@@ -53,7 +61,7 @@ const safeParseImages = (images: any) => {
   }
 }
 
-const colorMap = {
+const colorMap: Record<ProjectStatus, string> = {
   created: "indigo",
   "in progress": "orange",
   completed: "blue",
@@ -330,7 +338,7 @@ function Project() {
       <div className="px-8 flex justify-between py-4 items-center">
         <span>Status:</span>
         <Badge
-          color={colorMap[`${data.project.status}`] || "gray"}
+          color={colorMap[data.project.status as ProjectStatus] ?? "gray"}
           variant="light"
           size="xs"
           radius={"xs"}
@@ -561,7 +569,12 @@ function Project() {
 
 export default Project
 
-const AddMilestoneModal = ({ opened, onClose, project, refreshMilestones }) => {
+const AddMilestoneModal = ({
+  opened,
+  onClose,
+  project,
+  refreshMilestones,
+}: AddMilestoneModalProps) => {
   const [remarks, setRemarks] = useState("")
   const [loading, setLoading] = useState(false)
 
@@ -638,7 +651,8 @@ const AddMilestoneModal = ({ opened, onClose, project, refreshMilestones }) => {
           options={{ sources: ["local"] }}
           uploadPreset="rerec_pmt"
           onSuccess={(result) => {
-            uploadedUrlsRef.current.push(result?.info?.secure_url)
+            let info = result.info as CloudinaryUploadWidgetInfo
+            uploadedUrlsRef.current.push(info.secure_url)
           }}
           onQueuesEnd={async (result, { widget }) => {
             handleSubmit()
@@ -667,8 +681,12 @@ const AddMilestoneModal = ({ opened, onClose, project, refreshMilestones }) => {
   )
 }
 
-const EditTxModal = ({ modalOpened, onCloseEditTx, txId }) => {
-  const [materialsState, setMaterialsState] = useState([])
+const EditTxModal = ({
+  modalOpened,
+  onCloseEditTx,
+  txId,
+}: EditTxModalProps) => {
+  const [materialsState, setMaterialsState] = useState<MaterialState[]>([])
 
   const [{ data, fetching, error }] = useQuery({
     query: getTransformerMaterialsQuery,
@@ -737,8 +755,12 @@ const EditTxModal = ({ modalOpened, onCloseEditTx, txId }) => {
   )
 }
 
-const EditPoleModal = ({ modalOpened, onCloseEditPole, poleId }) => {
-  const [materialsState, setMaterialsState] = useState([])
+const EditPoleModal = ({
+  modalOpened,
+  onCloseEditPole,
+  poleId,
+}: EditPoleModalProps) => {
+  const [materialsState, setMaterialsState] = useState<MaterialState[]>([])
 
   const [{ data, fetching, error }] = useQuery({
     query: getPoleMaterialsQuery,
@@ -806,8 +828,12 @@ const EditPoleModal = ({ modalOpened, onCloseEditPole, poleId }) => {
   )
 }
 
-const EditLineModal = ({ modalOpened, onCloseEditLine, lineId }) => {
-  const [materialsState, setMaterialsState] = useState([])
+const EditLineModal = ({
+  modalOpened,
+  onCloseEditLine,
+  lineId,
+}: EditLineModalProps) => {
+  const [materialsState, setMaterialsState] = useState<MaterialState[]>([])
 
   const [{ data, fetching, error }] = useQuery({
     query: getLineMaterialsQuery,

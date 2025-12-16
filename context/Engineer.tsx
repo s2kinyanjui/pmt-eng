@@ -1,7 +1,7 @@
 "use client"
 
+import { Engineer } from "@/types"
 import React, { createContext, useContext, useEffect, useState } from "react"
-import type { Engineer } from "@/types/engineer"
 
 interface EngineerContextType {
   engineer: Engineer | null

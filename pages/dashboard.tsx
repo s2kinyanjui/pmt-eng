@@ -12,6 +12,7 @@ import { useRouter } from "next/router"
 import React, { useEffect, useState } from "react"
 import { useQuery } from "urql"
 import { useDashboardRefresh } from "@/context/DashboardRefreshContext"
+import { Project, ProjectsByStatusItem } from "@/types"
 
 const colorMap = {
   created: "indigo",
@@ -23,8 +24,10 @@ const colorMap = {
 
 function Dashboard() {
   const { engineer } = useEngineer()
-  const [projectsByStatus, setProjectsByStatus] = useState([])
-  const [projects, setProjects] = useState([])
+  const [projectsByStatus, setProjectsByStatus] = useState<
+    ProjectsByStatusItem[]
+  >([])
+  const [projects, setProjects] = useState<Project[]>([])
   const [search, setSearch] = useState("")
   const { setRefreshFn } = useDashboardRefresh()
 
@@ -37,7 +40,7 @@ function Dashboard() {
 
   const [{ data, fetching, error }, reexecuteQuery] = useQuery({
     query: projectsByStatusQuery,
-    variables: { engineerId: engineer.id || null },
+    variables: { engineerId: engineer?.id ?? null },
   })
 
   useEffect(() => {
@@ -46,7 +49,7 @@ function Dashboard() {
 
   const [{ data: pData, fetching: pFetching, error: pError }] = useQuery({
     query: projectsByEngineerQuery,
-    variables: { engineerId: engineer.id || null },
+    variables: { engineerId: engineer?.id ?? null },
   })
 
   useEffect(() => {
