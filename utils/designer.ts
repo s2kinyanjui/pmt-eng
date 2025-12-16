@@ -6,8 +6,6 @@ import SimpleRenderer from "@arcgis/core/renderers/SimpleRenderer"
 import SimpleMarkerSymbol from "@arcgis/core/symbols/SimpleMarkerSymbol"
 import SimpleLineSymbol from "@arcgis/core/symbols/SimpleLineSymbol"
 import Editor from "@arcgis/core/widgets/Editor"
-import * as webMercatorUtils from "@arcgis/core/geometry/support/webMercatorUtils"
-import * as geodeticLengthOperator from "@arcgis/core/geometry/operators/geodeticLengthOperator"
 
 interface MapApp {
   view?: MapView
@@ -128,7 +126,7 @@ export async function initialize(
         r.layer === polesLayer ||
         r.layer === transformersLayer ||
         r.layer === linesLayer
-    )
+    ) as __esri.GraphicHit
 
     if (!result) return
 
